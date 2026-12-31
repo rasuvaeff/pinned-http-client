@@ -188,7 +188,7 @@ final class UdpDnsResolverTest
     {
         $query = DnsMessage::encodeQuery('example.test', DnsMessage::TYPE_A, 0x0000);
         $record = "\xc0\x0c" . "\x00\x01" . "\x00\x01" . "\x00\x00\x00\x3c" . "\x00\x04"
-            . inet_pton($address);
+            . $this->packed($address);
 
         return "\x00\x00" . "\x81\x80"
             . "\x00\x01" . "\x00\x02" . "\x00\x00" . "\x00\x00" // qdcount=1, ancount=2
@@ -205,11 +205,22 @@ final class UdpDnsResolverTest
         $query = DnsMessage::encodeQuery('example.test', $type, 0x0000);
         $rdlength = $type === DnsMessage::TYPE_A ? 4 : 16;
         $record = "\xc0\x0c" . pack('n', $type) . "\x00\x01" . "\x00\x00\x00\x3c" . pack('n', $rdlength)
-            . inet_pton($address);
+            . $this->packed($address);
 
         return "\x00\x00" . "\x81\x80"
             . "\x00\x01" . "\x00\x01" . "\x00\x00" . "\x00\x00" // qdcount=1, ancount=1
             . substr($query, 12) // вопрос
             . $record;
+    }
+
+    private function packed(string $address): string
+    {
+        $packed = inet_pton($address);
+
+        if ($packed === false) {
+            throw new \InvalidArgumentException(sprintf('Not an IP address: "%s"', $address));
+        }
+
+        return $packed;
     }
 }

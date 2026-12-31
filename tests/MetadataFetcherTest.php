@@ -151,7 +151,7 @@ final class MetadataFetcherTest
     {
         $cache = Understudy::for(CacheInterface::class);
         $client = Understudy::for(ClientInterface::class);
-        when(fn() => $cache->get('pinned_http_client.metadata.' . hash('sha256', self::URL)))
+        when(fn(): mixed => $cache->get('pinned_http_client.metadata.' . hash('sha256', self::URL)))
             ->returns(['a' => 1]);
 
         $result = (new MetadataFetcher($client, cache: $cache))->fetchJson(self::URL);
@@ -263,7 +263,7 @@ final class MetadataFetcherTest
     {
         $cache = Understudy::for(CacheInterface::class);
         $document = ['issuer' => 'https://auth.example.com', 'keys' => ['k1', 'k2']];
-        when(fn() => $cache->get('pinned_http_client.metadata.' . hash('sha256', self::URL)))->returns($document);
+        when(fn(): mixed => $cache->get('pinned_http_client.metadata.' . hash('sha256', self::URL)))->returns($document);
 
         $client = Understudy::for(ClientInterface::class);
 
@@ -285,7 +285,7 @@ final class MetadataFetcherTest
     public function ignoresACorruptedCacheEntry(): void
     {
         $cache = Understudy::for(CacheInterface::class);
-        when(fn() => $cache->get('pinned_http_client.metadata.' . hash('sha256', self::URL)))->returns('garbage-from-another-app');
+        when(fn(): mixed => $cache->get('pinned_http_client.metadata.' . hash('sha256', self::URL)))->returns('garbage-from-another-app');
 
         $result = (new MetadataFetcher($this->clientReturning(body: '{"a":1}'), cache: $cache))->fetchJson(self::URL);
 
@@ -308,11 +308,10 @@ final class MetadataFetcherTest
         $client = Understudy::for(ClientInterface::class);
         when(fn() => $client->sendRequest(Arg::any()))->returns(new Response(status: 200, body: $payload));
         $fetcher = new MetadataFetcher($client);
-        $decoded = json_decode($payload, associative: true);
 
-        if (\is_array($decoded)) {
+        if (\is_array(json_decode($payload, associative: true))) {
             Classify::cover(condition: true, label: 'object-root', minPercent: 5.0);
-            Assert::same($fetcher->fetchJson(self::URL), $decoded);
+            Assert::same($fetcher->fetchJson(self::URL), json_decode($payload, associative: true));
         } else {
             Classify::cover(condition: true, label: 'non-array-root', minPercent: 5.0);
 
@@ -337,7 +336,7 @@ final class MetadataFetcherTest
     }
 
     /**
-     * @return array<string, ArbitraryInterface>
+     * @return array<string, ArbitraryInterface<string>>
      */
     public static function theVerdictOnAPayloadDependsOnlyOnItsDecodedRootGenerators(): array
     {
@@ -346,6 +345,9 @@ final class MetadataFetcherTest
 
     /**
      * Клиент, отвечающий одним и тем же телом; `times` объявляет, сколько раз загрузчик вправе его вызвать.
+     *
+     * @param array<string, string> $headers
+     * @param int<0, max>|null $times
      */
     private function clientReturning(string $body, array $headers = [], ?int $times = null): ClientInterface
     {

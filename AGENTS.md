@@ -64,6 +64,9 @@ make release-check
 
 ## Invariants & gotchas
 
+- `composer psalm` runs twice: `psalm.xml` over `src/`, then `psalm-tests.xml`
+  with the understudy plugin over the tests that use doubles. List a new test
+  with doubles there.
 - **The guarantees are tested with real connections, not with options.**
   `tests/Support/Server.php` starts `php -S` on a free loopback port and
   fails the test when it cannot (never a silent pass). `pinned.invalid` and

@@ -1,0 +1,20 @@
+<?xml version="1.0"?>
+<!-- The tests that use understudy, with its plugin: a specification is checked
+     against the contract it names. Run by `composer psalm` after the package's
+     own configuration. A new test with doubles is added here. -->
+<psalm
+    errorLevel="1"
+    findUnusedCode="false"
+    resolveFromConfigFile="true"
+>
+    <projectFiles>
+        <file name="tests/MetadataFetcherTest.php"/>
+        <file name="tests/UdpDnsResolverTest.php"/>
+        <ignoreFiles>
+            <directory name="vendor"/>
+        </ignoreFiles>
+    </projectFiles>
+    <plugins>
+        <pluginClass class="Rasuvaeff\Understudy\Psalm\Plugin"/>
+    </plugins>
+</psalm>
